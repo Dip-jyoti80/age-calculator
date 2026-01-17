@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Age Calculator</title>
+<style>
+    body {
+        background-color: #121212;
+        color: #fff;
+        font-family: 'Arial', sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 10px;
+    }
+
+    .calculator {
+        background-color: #1e1e1e;
+        padding: 30px 20px;
+        border-radius: 15px;
+        box-shadow: 0 0 20px #000;
+        width: 350px;
+        max-width: 95vw;
+        text-align: center;
+    }
+
+    h1 {
+        color: #0f0;
+        margin-bottom: 20px;
+    }
+
+    input[type="date"] {
+        padding: 12px;
+        font-size: 16px;
+        border-radius: 10px;
+        border: none;
+        width: 80%;
+        margin-bottom: 15px;
+    }
+
+    button {
+        padding: 12px 20px;
+        font-size: 16px;
+        border-radius: 10px;
+        border: none;
+        background-color: #ff9500;
+        color: #fff;
+        cursor: pointer;
+        transition: 0.2s;
+        margin-top: 10px;
+    }
+
+    button:hover {
+        background-color: #ffa733;
+    }
+
+    .output {
+        margin-top: 20px;
+        font-size: 18px;
+        line-height: 1.5;
+        background-color: #000;
+        padding: 15px;
+        border-radius: 10px;
+        word-wrap: break-word;
+    }
+
+    @media(max-width: 400px){
+        .calculator {
+            width: 95vw;
+            padding: 20px 15px;
+        }
+
+        h1 {
+            font-size: 1.5em;
+        }
+
+        input[type="date"], button {
+            width: 90%;
+            font-size: 14px;
+        }
+
+        .output {
+            font-size: 16px;
+            padding: 10px;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="calculator">
+    <h1>Advanced Age Calculator</h1>
+    <input type="date" id="dob" placeholder="Select Date of Birth"><br>
+    <button onclick="calculateAge()">Calculate Age</button>
+
+    <div class="output" id="ageResult">Your age will appear here</div>
+    <div class="output" id="nextBirthday">Time until next birthday will appear here</div>
+</div>
+
+<script>
+let birthdayTimer;
+
+function calculateAge() {
+    const dobInput = document.getElementById('dob').value;
+    if(!dobInput){
+        alert('Please select your date of birth!');
+        return;
+    }
+
+    const dob = new Date(dobInput);
+    const today = new Date();
+
+    // Calculate years, months, days
+    let years = today.getFullYear() - dob.getFullYear();
+    let months = today.getMonth() - dob.getMonth();
+    let days = today.getDate() - dob.getDate();
+
+    if(days < 0){
+        months--;
+        const prevMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+        days += prevMonth.getDate();
+    }
+
+    if(months < 0){
+        years--;
+        months += 12;
+    }
+
+    document.getElementById('ageResult').innerHTML = 
+        `🎂 Your Age: <b>${years}</b> years, <b>${months}</b> months, <b>${days}</b> days`;
+
+    // Next birthday
+    let nextBirthday = new Date(today.getFullYear(), dob.getMonth(), dob.getDate());
+    if(nextBirthday < today){
+        nextBirthday.setFullYear(today.getFullYear() + 1);
+    }
+
+    // Clear previous interval
+    clearInterval(birthdayTimer);
+
+    // Update countdown every second
+    birthdayTimer = setInterval(() => {
+        const now = new Date();
+        let diff = nextBirthday - now;
+
+        const diffDays = Math.floor(diff / (1000*60*60*24));
+        const diffHours = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
+        const diffMinutes = Math.floor((diff % (1000*60*60)) / (1000*60));
+        const diffSeconds = Math.floor((diff % (1000*60)) / 1000);
+
+        document.getElementById('nextBirthday').innerHTML = 
+            `🎉 Time until next birthday: <b>${diffDays}</b> days, <b>${diffHours}</b> hours, <b>${diffMinutes}</b> minutes, <b>${diffSeconds}</b> seconds`;
+    }, 1000);
+}
+</script>
+
+</body>
+</html>
+
